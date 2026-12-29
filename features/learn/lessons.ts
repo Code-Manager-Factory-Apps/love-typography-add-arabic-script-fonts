@@ -2,10 +2,13 @@ export type Lesson = {
   id: string;
   title: string;
   level: 'Beginner' | 'Intermediate' | 'Expert';
+  script?: 'arabic' | 'latin';
   body: string;
+  examples?: { text: string; label: string; fontId?: string }[];
+  sources?: { label: string; href: string }[];
   drill: {
     prompt: string;
-    variants: { sample: string; supportStyle?: Record<string, string>; style: Record<string, string>; label: string }[];
+    variants: { sample: string; supportStyle?: Record<string, string>; style: Record<string, string>; label: string; fontId?: string }[];
     answer: number;
     why: string;
   };
@@ -551,6 +554,352 @@ export const lessons: Lesson[] = [
       answer: 2,
       why:
         'Tabular figures assign a uniform width to 0–9 so columns of prices or dates line up vertically. Oldstyle and proportional lining figures vary digit widths to match surrounding text rhythm.',
+    },
+  },
+  {
+    id: 'ar-forms',
+    title: 'Arabic Letter Forms & Joining',
+    level: 'Beginner',
+    script: 'arabic',
+    body:
+      'Arabic script is cursive in both handwriting and print: letters have no uppercase or lowercase, and instead change shape according to their position in a word. Most letters are dual-joining—connecting to both the preceding and following letter—so a single letter like ع (ʿayn) takes four distinct forms: isolated (ع), initial (عـ), medial (ـعـ), and final (ـع). Six common letters (ا د ذ ر ز و) are right-joining only: they connect from the right but never join to the letter after them.',
+    examples: [
+      { text: 'ع · شَرْع', label: 'Isolated (ع)', fontId: 'Amiri' },
+      { text: 'عَين', label: 'Initial (عـ)', fontId: 'Amiri' },
+      { text: 'مَعنى', label: 'Medial (ـعـ)', fontId: 'Amiri' },
+      { text: 'رَبيع', label: 'Final (ـع)', fontId: 'Amiri' },
+    ],
+    sources: [
+      { label: 'W3C Arabic & Persian Layout Requirements (ALReq)', href: 'https://www.w3.org/TR/alreq/' },
+      { label: 'The Unicode Standard — Arabic Code Chart (U+0600–U+06FF)', href: 'https://www.unicode.org/charts/PDF/U0600.pdf' },
+    ],
+    drill: {
+      prompt:
+        'Which specimen places the dual-joining letter ع (ʿayn) in its medial position, connected on both sides?',
+      variants: [
+        {
+          sample: 'عَين',
+          label: 'Initial position',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '38px',
+            lineHeight: '1.6',
+          },
+        },
+        {
+          sample: 'مَعنى',
+          label: 'Medial position',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '38px',
+            lineHeight: '1.6',
+          },
+        },
+        {
+          sample: 'رَبيع',
+          label: 'Final position',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '38px',
+            lineHeight: '1.6',
+          },
+        },
+      ],
+      answer: 1,
+      why:
+        'In مَعنى, ع sits between م and ن, so it takes its medial form (ـعـ) with a closed loop joined on both sides. In عَين it is initial (عـ), and in رَبيع it is final (ـع) with an open lower sweep.',
+    },
+    quiz: {
+      prompt:
+        'Why does the letter د (dāl) break the connection to the letter after it in a word like مَدينة?',
+      options: [
+        'Arabic letters never join inside words',
+        'د is right-joining only, so it connects to the preceding letter but not the following one',
+        'د only joins when written at the end of a sentence',
+      ],
+      answer: 1,
+      why:
+        'The six right-joining letters (ا د ذ ر ز و) connect on the right to the letter before them, then leave a natural break before the next letter.',
+    },
+  },
+  {
+    id: 'ar-baseline',
+    title: 'Baseline & Naskh Proportions',
+    level: 'Beginner',
+    script: 'arabic',
+    body:
+      'Arabic typefaces are anchored to a horizontal writing baseline (al-saṭr) where joining strokes meet. Classical Naskh proportions—codified in the proportioned script tradition (al-khaṭṭ al-mansūb) associated with Ibn Muqla—measure letter height and bowl depth in rhombic dots (nuqaṭ) stamped by the reed pen (qalam): an Alif stands roughly five to seven dots tall, while curved bowls such as ن, ر, and و sweep cleanly below the baseline. Generous line-height preserves those deep descenders without clipping.',
+    examples: [
+      { text: 'أَبْجَد هَوَّز', label: 'Naskh baseline & Alif height (Amiri)', fontId: 'Amiri' },
+      { text: 'نُقَط وَمِيزان', label: 'Sub-baseline bowls (ن · و · ز)', fontId: 'Amiri' },
+    ],
+    sources: [
+      { label: 'The Metropolitan Museum of Art — Calligraphy in Islamic Art', href: 'https://www.metmuseum.org/toah/hd/cali/hd_cali.htm' },
+      { label: 'W3C Arabic & Persian Layout Requirements (ALReq)', href: 'https://www.w3.org/TR/alreq/' },
+    ],
+    drill: {
+      prompt:
+        'Choose the Naskh setting that preserves sub-baseline bowls and generous line rhythm without colliding.',
+      variants: [
+        {
+          sample: 'قَلَمٌ وَمِيزان\nنُقَطٌ عَلَى السَّطْر',
+          label: 'Balanced Naskh leading (1.85)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '26px',
+            lineHeight: '1.85',
+            whiteSpace: 'pre-line',
+          },
+        },
+        {
+          sample: 'قَلَمٌ وَمِيزان\nنُقَطٌ عَلَى السَّطْر',
+          label: 'Cramped leading (0.95)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '26px',
+            lineHeight: '0.95',
+            whiteSpace: 'pre-line',
+          },
+        },
+        {
+          sample: 'قَلَمٌ وَمِيزان\nنُقَطٌ عَلَى السَّطْر',
+          label: 'Oversized display, tight box (1.0)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '34px',
+            lineHeight: '1.0',
+            whiteSpace: 'pre-line',
+          },
+        },
+      ],
+      answer: 0,
+      why:
+        'Naskh letters have tall verticals (ا, ل) and deep descending bowls (ن, ق, و, ر). Setting line-height around 1.85 gives upper marks and lower bowls room to breathe, whereas 0.95–1.0 causes lines to collide.',
+    },
+    quiz: {
+      prompt:
+        'In the classical proportioned Naskh system (al-khaṭṭ al-mansūb), what unit measures letter height and bowl proportions?',
+      options: [
+        'The x-height of Latin lowercase letters',
+        'The rhombic dot (nuqṭa) formed by the nib of the reed pen',
+        'A fixed pixel grid of 16 units',
+      ],
+      answer: 1,
+      why:
+        'In classical Arabic calligraphy, the width of the reed pen nib produces a rhombic dot (nuqṭa), which serves as the proportional module for Alif height and letter bowls.',
+    },
+  },
+  {
+    id: 'ar-lamalef',
+    title: 'The Lām-Alif Ligature (لا)',
+    level: 'Intermediate',
+    script: 'arabic',
+    body:
+      'Whenever lām (ل) is followed by alif (ا), Arabic orthography requires the mandatory lām-alif ligature (لا) rather than two separate vertical stems. In isolated form (لا) and connected form (ـلا, as in سَلام or بِلا), the two strokes cross or braid into a single balanced glyph resting on the baseline. Proper OpenType shaping forms لا automatically from the underlying characters ل + ا; manually splitting glyphs breaks the ligature.',
+    examples: [
+      { text: 'لا', label: 'Isolated lām-alif (لا)', fontId: 'Amiri' },
+      { text: 'سَلام', label: 'Connected lām-alif (سَلام)', fontId: 'Amiri' },
+      { text: 'بِلا قَلَق', label: 'Final lām-alif in context (بِلا)', fontId: 'Amiri' },
+    ],
+    sources: [
+      { label: 'The Unicode Standard — Arabic Code Chart (U+0600–U+06FF)', href: 'https://www.unicode.org/charts/PDF/U0600.pdf' },
+      { label: 'Amiri Typeface Project (Khaled Hosny)', href: 'https://www.amirifont.org/' },
+    ],
+    drill: {
+      prompt:
+        'Choose the specimen that renders the mandatory lām-alif (لا) ligature cleanly instead of breaking ل and ا apart.',
+      variants: [
+        {
+          sample: 'سَل\u200Cامٌ وَل\u200Cا خَوْف',
+          label: 'Broken with non-joiner',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '28px',
+            lineHeight: '1.7',
+          },
+        },
+        {
+          sample: 'سَلامٌ وَلا خَوْف',
+          label: 'Shaped lām-alif ligature (لا)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '28px',
+            lineHeight: '1.7',
+          },
+        },
+        {
+          sample: 'سَل امٌ وَل ا خَوْف',
+          label: 'Separated with space',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '28px',
+            lineHeight: '1.7',
+          },
+        },
+      ],
+      answer: 1,
+      why:
+        'In سَلامٌ وَلا خَوْف, OpenType shaping automatically combines ل + ا into the braided لا ligature. Inserting a zero-width non-joiner or space forces ل and ا apart and breaks Arabic orthography.',
+    },
+    quiz: {
+      prompt:
+        'How should a digital typographic system produce the لا (lām-alif) ligature?',
+      options: [
+        'By letting the shaping engine (OpenType / HarfBuzz) substitute the ligature automatically from ل + ا',
+        'By inserting a space between ل and ا',
+        'By reversing the reading direction to left-to-right',
+      ],
+      answer: 0,
+      why:
+        'The lām-alif ligature is a required contextual substitution triggered by the shaping engine when ل precedes ا, preserving both the logical character stream and the visual ligature.',
+    },
+  },
+  {
+    id: 'ar-harakat',
+    title: 'Diacritics & Ḥarakāt',
+    level: 'Intermediate',
+    script: 'arabic',
+    body:
+      'Arabic consonants form the core skeleton (rasm), while short vowels and pronunciation marks—ḥarakāt—sit above or below them: fatḥa (َ), kasra (ِ), ḍamma (ُ), sukūn (ْ), and shadda (ّ). Although everyday prose often omits them, vocalized text (such as poetry, primers, and classical editions) relies on accurate mark positioning so that two words with identical consonants—like كَتَبَ (he wrote) and كُتِبَ (it was written)—remain distinct. Tight leading or clipped boxes can slice off upper and lower marks.',
+    examples: [
+      { text: 'كَتَبَ', label: 'Fatḥa above (كَتَبَ — active)', fontId: 'Amiri' },
+      { text: 'كُتِبَ', label: 'Ḍamma & kasra (كُتِبَ — passive)', fontId: 'Amiri' },
+      { text: 'العَرَبِيَّةُ', label: 'Shadda & ḍamma (العَرَبِيَّةُ)', fontId: 'Amiri' },
+    ],
+    sources: [
+      { label: 'Library of Congress — Arabic, Persian, and Ottoman Calligraphy', href: 'https://www.loc.gov/collections/selections-of-arabic-persian-and-ottoman-calligraphy/about-this-collection/' },
+      { label: 'W3C Arabic & Persian Layout Requirements (ALReq)', href: 'https://www.w3.org/TR/alreq/' },
+    ],
+    drill: {
+      prompt:
+        'Which vocalized specimen gives ḥarakāt (vowel marks and shadda) enough vertical clearance to stay legible across two lines?',
+      variants: [
+        {
+          sample: 'كَتَبَ الطّالِبُ\nبِقَلَمٍ جَمِيلٍ',
+          label: 'Cramped leading (0.95)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '26px',
+            lineHeight: '0.95',
+            whiteSpace: 'pre-line',
+          },
+        },
+        {
+          sample: 'كَتَبَ الطّالِبُ\nبِقَلَمٍ جَمِيلٍ',
+          label: 'Generous leading (2.0)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '26px',
+            lineHeight: '2.0',
+            whiteSpace: 'pre-line',
+          },
+        },
+        {
+          sample: 'كتب الطالب\nبقلم جميل',
+          label: 'Unvocalized (marks omitted)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '26px',
+            lineHeight: '1.6',
+            whiteSpace: 'pre-line',
+          },
+        },
+      ],
+      answer: 1,
+      why:
+        'Because ḥarakāt stack above ascenders (like fatḥa or shadda) and below bowls (like kasra and tanwīn), vocalized Arabic requires generous line-height (around 1.9–2.0) so marks from adjacent lines never collide.',
+    },
+    quiz: {
+      prompt:
+        'What typographic risk occurs when fully vocalized Arabic text is set with a tight line-height like 1.0?',
+      options: [
+        'The consonants switch to Latin letters',
+        'Upper and lower ḥarakāt collide with neighboring lines or clip at container edges',
+        'The lām-alif ligature disappears',
+      ],
+      answer: 1,
+      why:
+        'Diacritics extend the vertical envelope of a line both upward and downward. Tight line-height causes kasra and tanwīn on one line to crash into fatḥa and shadda on the line below.',
+    },
+  },
+  {
+    id: 'ar-styles',
+    title: 'Naskh vs Kufi Styles',
+    level: 'Expert',
+    script: 'arabic',
+    body:
+      'Arabic typography spans two foundational stylistic poles. Naskh—exemplified by Khaled Hosny’s Amiri, modeled on Cairo’s Bulaq Press metal type—carries fluid reed-pen modulation, rounded terminals, and deep sub-baseline bowls suited to long-form reading. Kufi—exemplified by Noto Kufi Arabic—draws from early angular, geometric inscriptions with even stroke weight, squared terminals, and a sturdy horizontal emphasis ideal for UI headings, signage, and display pairings.',
+    examples: [
+      { text: 'الخط العربي الأصيل', label: 'Amiri — Calligraphic Naskh', fontId: 'Amiri' },
+      { text: 'الخط العربي الأصيل', label: 'Noto Kufi Arabic — Geometric Kufi', fontId: 'Noto Kufi Arabic' },
+    ],
+    sources: [
+      { label: 'Library of Congress — Arabic, Persian, and Ottoman Calligraphy', href: 'https://www.loc.gov/collections/selections-of-arabic-persian-and-ottoman-calligraphy/about-this-collection/' },
+      { label: 'Google Fonts — Amiri', href: 'https://fonts.google.com/specimen/Amiri' },
+      { label: 'Google Fonts — Noto Kufi Arabic', href: 'https://fonts.google.com/specimen/Noto+Kufi+Arabic' },
+    ],
+    drill: {
+      prompt:
+        'Choose the geometric Kufi specimen (Noto Kufi Arabic) with even stroke weight and angular terminals, rather than calligraphic Naskh (Amiri).',
+      variants: [
+        {
+          sample: 'الخط العربي',
+          label: 'Amiri (Calligraphic Naskh)',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '32px',
+            lineHeight: '1.6',
+          },
+        },
+        {
+          sample: 'الخط العربي',
+          label: 'Noto Kufi Arabic (Geometric Kufi)',
+          fontId: 'Noto Kufi Arabic',
+          style: {
+            fontFamily: 'sans-serif',
+            fontSize: '30px',
+            lineHeight: '1.6',
+          },
+        },
+        {
+          sample: 'الخط العربي',
+          label: 'Amiri — oversized tight line',
+          fontId: 'Amiri',
+          style: {
+            fontFamily: 'serif',
+            fontSize: '38px',
+            lineHeight: '1.1',
+          },
+        },
+      ],
+      answer: 1,
+      why:
+        'Noto Kufi Arabic replaces Naskh’s modulated reed-pen curves with uniform stroke thickness, squared terminals, and a compact horizontal baseline—making it the Kufi counterpart to Amiri’s book-hand Naskh.',
+    },
+    quiz: {
+      prompt:
+        'When is a geometric Kufi face like Noto Kufi Arabic typically preferred over a calligraphic Naskh face like Amiri?',
+      options: [
+        'For crisp UI labels, signage, and geometric display headings',
+        'Whenever you need deep cursive descenders for classical poetry',
+        'Only when writing without spaces',
+      ],
+      answer: 0,
+      why:
+        'Kufi’s uniform stroke weight and compact vertical footprint stay crisp in interface labels and geometric headlines, whereas Naskh’s modulated strokes and open rhythm excel in running prose.',
     },
   },
 ];
