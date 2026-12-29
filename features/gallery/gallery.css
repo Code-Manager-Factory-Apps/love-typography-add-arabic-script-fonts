@@ -166,9 +166,10 @@
 
 #gallery .gallery-print-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem 0.5rem;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -176,10 +177,23 @@
   border-bottom: 1px solid currentColor;
 }
 
+#gallery .gallery-print-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#gallery .gallery-print-tag,
 #gallery .gallery-print-level {
   padding: 0.15rem 0.45rem;
   border: 1px solid currentColor;
   font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+#gallery .gallery-print-tag {
+  opacity: 0.85;
 }
 
 #gallery .gallery-accent-mark {
@@ -340,6 +354,91 @@
   border-left: 2px solid var(--accent);
 }
 
+#gallery .gallery-art-arabic {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+#gallery .gallery-arabic-stage {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.85rem 0.25rem;
+  min-width: 0;
+}
+
+#gallery .gallery-arabic-run {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 100%;
+  padding-block: 0.35rem;
+}
+
+#gallery .gallery-arabic-headline {
+  margin: 0;
+  font-size: clamp(1.75rem, 6vw, 2.85rem);
+  line-height: 1.65;
+  letter-spacing: 0;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+}
+
+#gallery .gallery-arabic-single .gallery-arabic-headline {
+  font-size: clamp(2.25rem, 8vw, 3.6rem);
+}
+
+#gallery .gallery-arabic-baseline {
+  display: block;
+  width: 100%;
+  height: 1px;
+  border-bottom: 1px dashed var(--accent);
+  opacity: 0.75;
+}
+
+#gallery .gallery-arabic-study-angled .gallery-arabic-stage {
+  justify-content: center;
+  padding: 2.1rem 1rem;
+}
+
+#gallery .gallery-arabic-study-angled .gallery-arabic-run {
+  align-items: center;
+  transform: rotate(-10deg);
+  transform-origin: center center;
+}
+
+#gallery .gallery-arabic-study-angled .gallery-arabic-headline {
+  font-size: clamp(1.5rem, 5.2vw, 2.35rem);
+  white-space: nowrap;
+}
+
+#gallery .gallery-arabic-study-vertical .gallery-arabic-stage {
+  justify-content: center;
+  padding: 1.1rem 0.5rem;
+}
+
+#gallery .gallery-arabic-study-vertical .gallery-arabic-run {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding-block: 0;
+  padding-inline: 0.35rem;
+}
+
+#gallery .gallery-arabic-study-vertical .gallery-arabic-headline {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: clamp(1.55rem, 5vw, 2.25rem);
+  line-height: 1.65;
+}
+
+#gallery .gallery-arabic-study-vertical .gallery-arabic-baseline {
+  width: 1px;
+  height: auto;
+  border-bottom: none;
+  border-left: 1px dashed var(--accent);
+}
+
 #gallery .gallery-face-warning {
   display: flex;
   flex-wrap: wrap;
@@ -486,9 +585,10 @@
 @media (min-width: 900px) {
   #gallery .gallery-filter-row {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 1.25rem 2rem;
   }
 
   #gallery .gallery-wall {

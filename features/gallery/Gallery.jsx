@@ -1,11 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkEntitlement, requestUpgrade } from '../../shared/entitlements.ts';
+import { DIRECTIONS } from '../../shared/directions.ts';
 import { loadFont } from '../../shared/fonts.ts';
 import { LEVELS } from '../../shared/storage.ts';
 import { CONCEPTS, READING_RAIL, SPECIMENS } from './data.ts';
 import './gallery.css';
 
 const FALLBACK_STACK = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const ARABIC_FALLBACK_STACK = '"Amiri", "Noto Kufi Arabic", serif';
+
+const SCRIPT_FILTERS = [
+  { id: 'All', label: 'All' },
+  { id: 'latin', label: 'Latin' },
+  { id: 'arabic', label: 'Arabic' },
+];
+
+function getSpecimenScript(item) {
+  return item.script === 'arabic' ? 'arabic' : 'latin';
+}
 
 function faceKey(fontId, weight) {
   return `${fontId}::${weight}`;
@@ -135,6 +147,42 @@ function renderSpecimenArt(item, primaryFamily, secondaryFamily) {
         </div>
       );
 
+    case 'arabic': {
+      const directionSlug = item.direction.toLowerCase();
+      const isSingleWord = !/\s/.test(composition.headline.trim());
+      const arabicStyle = {
+        fontFamily:
+          primaryFamily === FALLBACK_STACK
+            ? ARABIC_FALLBACK_STACK
+            : `${primaryFamily}, ${ARABIC_FALLBACK_STACK}`,
+        fontWeight: item.weight,
+      };
+      return (
+        <div
+          className={`gallery-art gallery-art-arabic gallery-arabic-study-${directionSlug}${
+            isSingleWord ? ' gallery-arabic-single' : ''
+          }`}
+          dir="ltr"
+        >
+          <span className="gallery-art-kicker">{composition.kicker}</span>
+          <div className="gallery-arabic-stage">
+            <div className="gallery-arabic-run">
+              <p
+                className="gallery-arabic-headline"
+                lang="ar"
+                dir="rtl"
+                style={arabicStyle}
+              >
+                {composition.headline}
+              </p>
+              <span className="gallery-arabic-baseline" aria-hidden="true" />
+            </div>
+          </div>
+          {composition.subline && <p className="gallery-art-sub">{composition.subline}</p>}
+        </div>
+      );
+    }
+
     default:
       return (
         <div className={`gallery-art gallery-art-${composition.kind}`} style={primaryStyle}>
@@ -148,6 +196,8 @@ function renderSpecimenArt(item, primaryFamily, secondaryFamily) {
 }
 
 export default function Gallery() {
+  const [scriptFilter, setScriptFilter] = useState('All');
+  const [directionFilter, setDirectionFilter] = useState('All');
   const [levelFilter, setLevelFilter] = useState('All');
   const [conceptFilter, setConceptFilter] = useState('All');
   const [faces, setFaces] = useState(() => {
@@ -158,7 +208,7 @@ export default function Gallery() {
     return initial;
   });
 
-  const levelAllRef = useRef(null);
+  const scriptAllRef = useRef(null);
   const mountedRef = useRef(true);
 
   const loadPair = useCallback((key, id, weight) => {
@@ -205,13 +255,21 @@ export default function Gallery() {
 
   const filteredSpecimens = useMemo(() => {
     return availableSpecimens.filter((item) => {
+      const scriptOk =
+        scriptFilter === 'All' || getSpecimenScript(item) === scriptFilter;
+      const directionOk =
+        directionFilter === 'All' || item.direction === directionFilter;
       const levelOk = levelFilter === 'All' || item.level === levelFilter;
       const conceptOk = conceptFilter === 'All' || item.concept === conceptFilter;
-      return levelOk && conceptOk;
+      return scriptOk && directionOk && levelOk && conceptOk;
     });
-  }, [availableSpecimens, levelFilter, conceptFilter]);
+  }, [availableSpecimens, scriptFilter, directionFilter, levelFilter, conceptFilter]);
 
-  const isFiltered = levelFilter !== 'All' || conceptFilter !== 'All';
+  const isFiltered =
+    scriptFilter !== 'All' ||
+    directionFilter !== 'All' ||
+    levelFilter !== 'All' ||
+    conceptFilter !== 'All';
 
   const failedPairs = useMemo(
     () => ALL_FONT_PAIRS.filter(([key]) => faces[key]?.status === 'error'),
@@ -219,10 +277,12 @@ export default function Gallery() {
   );
 
   function clearFilters(restoreFocus = false) {
+    setScriptFilter('All');
+    setDirectionFilter('All');
     setLevelFilter('All');
     setConceptFilter('All');
-    if (restoreFocus && levelAllRef.current) {
-      levelAllRef.current.focus();
+    if (restoreFocus && scriptAllRef.current) {
+      scriptAllRef.current.focus();
     }
   }
 
@@ -250,19 +310,75 @@ export default function Gallery() {
           closely read.
         </h1>
         <p className="gallery-deck">
-          Twelve live specimens set in open-licensed faces. Filter by concept or level to study what each typographic decision does.
+          {SPECIMENS.length} live Latin and Arabic specimens set in open-licensed faces. Filter by script, direction, concept, or level to study what each typographic decision does.
         </p>
       </header>
 
       <div className="gallery-controls" aria-label="Filter specimens">
         <div className="gallery-filter-row">
           <div className="gallery-filter-group">
+            <span className="kicker" id="gallery-script-label">
+              Script
+            </span>
+            <div
+              id="gallery-script"
+              className="gallery-chips"
+              role="group"
+              aria-labelledby="gallery-script-label"
+            >
+              {SCRIPT_FILTERS.map((opt, index) => (
+                <button
+                  key={opt.id}
+                  ref={index === 0 ? scriptAllRef : undefined}
+                  type="button"
+                  className="chip"
+                  aria-pressed={scriptFilter === opt.id}
+                  onClick={() => setScriptFilter(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gallery-filter-group">
+            <span className="kicker" id="gallery-direction-label">
+              Direction
+            </span>
+            <div
+              id="gallery-direction"
+              className="gallery-chips"
+              role="group"
+              aria-labelledby="gallery-direction-label"
+            >
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={directionFilter === 'All'}
+                onClick={() => setDirectionFilter('All')}
+              >
+                All
+              </button>
+              {DIRECTIONS.map((dir) => (
+                <button
+                  key={dir}
+                  type="button"
+                  className="chip"
+                  aria-pressed={directionFilter === dir}
+                  onClick={() => setDirectionFilter(dir)}
+                >
+                  {dir}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gallery-filter-group">
             <span className="kicker" id="gallery-level-label">
               Level
             </span>
             <div className="gallery-chips" role="group" aria-labelledby="gallery-level-label">
               <button
-                ref={levelAllRef}
                 type="button"
                 className="chip"
                 aria-pressed={levelFilter === 'All'}
@@ -337,10 +453,26 @@ export default function Gallery() {
       {filteredSpecimens.length === 0 ? (
         <div className="gallery-empty" role="status">
           <p className="kicker">NO MATCHING SPECIMENS</p>
-          <h2>No prints match both filters.</h2>
+          <h2>No prints match the active filters.</h2>
           <p>
-            No specimen combines <strong>{levelFilter}</strong> with{' '}
-            <strong>{conceptLabelMap[conceptFilter] ?? conceptFilter}</strong>. Clear the filters to return to the full wall.
+            No specimen matches{' '}
+            <strong>
+              {[
+                scriptFilter !== 'All'
+                  ? scriptFilter === 'arabic'
+                    ? 'Arabic'
+                    : 'Latin'
+                  : null,
+                directionFilter !== 'All' ? directionFilter : null,
+                levelFilter !== 'All' ? levelFilter : null,
+                conceptFilter !== 'All'
+                  ? conceptLabelMap[conceptFilter] ?? conceptFilter
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || 'these filters'}
+            </strong>
+            . Clear the filters to return to the full wall.
           </p>
           <button type="button" className="btn" onClick={() => clearFilters(true)}>
             Clear filters
@@ -370,6 +502,8 @@ export default function Gallery() {
             const hasError =
               primaryFace?.status === 'error' || secondaryFace?.status === 'error';
 
+            const itemScriptLabel = getSpecimenScript(item) === 'arabic' ? 'Arabic' : 'Latin';
+
             return (
               <article
                 key={item.id}
@@ -379,7 +513,11 @@ export default function Gallery() {
                   <span className="gallery-print-num">
                     {item.number} / {conceptLabelMap[item.concept]}
                   </span>
-                  <span className="gallery-print-level">{item.level}</span>
+                  <div className="gallery-print-tags">
+                    <span className="gallery-print-tag">{itemScriptLabel}</span>
+                    <span className="gallery-print-tag">{item.direction}</span>
+                    <span className="gallery-print-level">{item.level}</span>
+                  </div>
                 </div>
 
                 {item.accentMark && <span className="gallery-accent-mark" aria-hidden="true" />}
