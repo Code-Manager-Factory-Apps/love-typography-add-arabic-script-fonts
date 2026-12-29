@@ -1,5 +1,6 @@
 import { fonts } from '../../shared/fonts.ts';
 import type { Level } from '../../shared/storage.ts';
+import type { Direction } from '../../shared/directions.ts';
 
 export type Concept =
   | 'hierarchy'
@@ -33,6 +34,8 @@ export type Specimen = {
   why: string;
   surface: 'paper' | 'ink';
   span: '5' | '6' | '7';
+  direction: Direction;
+  script?: 'arabic' | 'latin';
   accentMark?: boolean;
   composition: {
     kind:
@@ -47,7 +50,8 @@ export type Specimen = {
       | 'pairing-editorial'
       | 'pairing-technical'
       | 'tabular'
-      | 'hanging';
+      | 'hanging'
+      | 'arabic';
     kicker: string;
     headline: string;
     subline?: string;
@@ -86,6 +90,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'A 3:1 jump between display heading and body copy establishes reading order before a single word is read.',
     surface: 'paper',
     span: '7',
+    direction: 'Straight',
     accentMark: true,
     composition: {
       kind: 'scale',
@@ -108,6 +113,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Tight 0.96 line-height holds multi-line display type as one unified block above the airy metadata line.',
     surface: 'ink',
     span: '5',
+    direction: 'Straight',
     composition: {
       kind: 'cascade',
       kicker: 'ISSUE 04 · LEAD',
@@ -129,6 +135,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Opposing diagonals like A and V leave visual gaps unless optically tucked closer at display sizes.',
     surface: 'ink',
     span: '5',
+    direction: 'Straight',
     accentMark: true,
     composition: {
       kind: 'kerning-pair',
@@ -151,6 +158,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Uppercase letters share uniform height and need positive tracking (+0.14em) so counters breathe.',
     surface: 'paper',
     span: '7',
+    direction: 'Straight',
     composition: {
       kind: 'caps-track',
       kicker: 'TRACKING +0.14 EM',
@@ -172,6 +180,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Aligning folios, captions, and text blocks to shared vertical axes makes asymmetrical layouts feel calm.',
     surface: 'paper',
     span: '6',
+    direction: 'Straight',
     composition: {
       kind: 'columns',
       kicker: '3-COLUMN MEASURE',
@@ -193,6 +202,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Locking headlines and marginalia to multiples of the body line-height creates rhythm across columns.',
     surface: 'ink',
     span: '6',
+    direction: 'Straight',
     accentMark: true,
     composition: {
       kind: 'baseline',
@@ -215,6 +225,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'High stroke contrast between vertical stems and razor-thin serifs shines at large sizes on clean paper.',
     surface: 'paper',
     span: '5',
+    direction: 'Straight',
     composition: {
       kind: 'contrast-glyph',
       kicker: 'STROKE MODULATION',
@@ -236,6 +247,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Sturdy, low-contrast slab serifs hold their crisp edges even when reversed in white on deep ink.',
     surface: 'ink',
     span: '7',
+    direction: 'Straight',
     composition: {
       kind: 'slab-reverse',
       kicker: 'REVERSAL LEGIBILITY',
@@ -259,6 +271,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Warm editorial serif headings paired with neutral grotesque sans labels separate voice from interface.',
     surface: 'paper',
     span: '7',
+    direction: 'Straight',
     composition: {
       kind: 'pairing-editorial',
       kicker: 'LIBRE BASKERVILLE + INTER',
@@ -282,6 +295,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Calligraphic serif prose gains precision when paired with a crisp monospaced face for data and notes.',
     surface: 'paper',
     span: '5',
+    direction: 'Straight',
     accentMark: true,
     composition: {
       kind: 'pairing-technical',
@@ -304,6 +318,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Equal-width numerals keep financial columns, timestamps, and indices vertically aligned without jitter.',
     surface: 'ink',
     span: '6',
+    direction: 'Straight',
     composition: {
       kind: 'tabular',
       kicker: 'TABULAR LINING NUMERALS',
@@ -325,6 +340,7 @@ export const SPECIMENS: readonly Specimen[] = [
     why: 'Pulling opening quotation marks into the left margin keeps the vertical edge of the text block optically flush.',
     surface: 'paper',
     span: '6',
+    direction: 'Straight',
     accentMark: true,
     composition: {
       kind: 'hanging',
@@ -332,6 +348,190 @@ export const SPECIMENS: readonly Specimen[] = [
       headline: '“Type is a quiet art—until it isn’t.”',
       body: 'Use true em-dashes (—) for breaks and en-dashes (–) for numeric ranges.',
       meta: 'Hanging punctuation · 400',
+    },
+  },
+  {
+    id: 'arabic-naskh-rhythm',
+    number: '13',
+    title: 'Naskh Reading Rhythm',
+    concept: 'grid',
+    level: 'Intermediate',
+    fontId: 'Amiri',
+    weight: 400,
+    creditName: 'Khaled Hosny · Amiri / Alif Type',
+    creditUrl: 'https://aliftype.com/fonts/amiri/english',
+    why: 'Amiri’s Naskh construction balances a steady baseline with curved bowls and fine joins; the changing word silhouettes stay legible while the vowel marks clear the letter bodies.',
+    surface: 'paper',
+    span: '7',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'NASKH · READING TEXT STUDY',
+      headline: 'العِلْمُ نُورٌ',
+      subline: 'Arabic Naskh type study · contemporary digital setting',
+      meta: 'Amiri Regular · 400',
+    },
+  },
+  {
+    id: 'arabic-kufi-blocks',
+    number: '14',
+    title: 'Kufi Block Rhythm',
+    concept: 'grid',
+    level: 'Intermediate',
+    fontId: 'Noto Kufi Arabic',
+    weight: 400,
+    creditName: 'Google · Noto Kufi Arabic',
+    creditUrl: 'https://github.com/google/fonts/blob/main/ofl/notokufiarabic/DESCRIPTION.en_us.html',
+    why: 'The simplified, unmodulated Kufi structure gives the connected word a broad, measured silhouette; generous scale leaves room for dots without relying on calligraphic flourishes.',
+    surface: 'ink',
+    span: '6',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'KUFI · CONTEMPORARY TYPE STUDY',
+      headline: 'كِتَابٌ',
+      subline: 'Compare this digital Kufi design with the historical proportional scripts.',
+      meta: 'Noto Kufi Arabic · Google · 400',
+    },
+  },
+  {
+    id: 'arabic-thuluth-proportion',
+    number: '15',
+    title: 'Thuluth Proportion Study',
+    concept: 'contrast',
+    level: 'Expert',
+    fontId: 'Amiri',
+    weight: 400,
+    creditName: 'Thuluth tradition · Met Museum reference',
+    creditUrl: 'https://www.metmuseum.org/learn/educators/curriculum-resources/art-of-the-islamic-world/unit-two/proportional-scripts',
+    why: 'This live text is Amiri, a contemporary Naskh typeface, set as a study prompt rather than a Thuluth reproduction; the Met reference helps compare Thuluth’s taller shafts, expansive curves, and dot based proportions.',
+    surface: 'paper',
+    span: '7',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'THULUTH · CONTEMPORARY COMPARISON STUDY',
+      headline: 'جَمَالُ الخَطِّ',
+      subline: 'Live font: Amiri Naskh. Historical Thuluth reference linked above.',
+      meta: 'Observe tall stems · curves · dots',
+    },
+  },
+  {
+    id: 'arabic-diwani-density',
+    number: '16',
+    title: 'Diwani Density Study',
+    concept: 'contrast',
+    level: 'Expert',
+    fontId: 'Amiri',
+    weight: 400,
+    creditName: 'Diwani tradition · Library of Congress reference',
+    creditUrl: 'https://blogs.loc.gov/international-collections/2021/05/written-in-istanbul-arabic-persian-and-ottoman-calligraphy-sheets-at-the-library-of-congress-part-3/',
+    why: 'Amiri remains the live contemporary Naskh face here, not a Diwani reproduction; compare its readable joins and open counters with Diwani’s denser, interlaced word silhouette and ornamental dot placement.',
+    surface: 'ink',
+    span: '5',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'DIWANI · CONTEMPORARY COMPARISON STUDY',
+      headline: 'سَلَامٌ',
+      subline: 'Live font: Amiri Naskh · traditional Diwani reference linked above',
+      meta: 'Compare density and connection',
+    },
+  },
+  {
+    id: 'arabic-ruqah-compact',
+    number: '17',
+    title: 'Ruq’ah Compact Hand',
+    concept: 'micro-typography',
+    level: 'Intermediate',
+    fontId: 'Amiri',
+    weight: 400,
+    creditName: 'Ruq‘ah tradition · World Calligraphy Museum',
+    creditUrl: 'https://www.calligraphy-museum.com/en/news/news/rooted-in-history-understanding-ruqaa-calligraphy-and-its-importance',
+    why: 'The contemporary Amiri Naskh live text is explicitly a comparison study; Ruq’ah references emphasize clipped strokes and compact, even writing, where clear joins and economical dot placement support quick reading.',
+    surface: 'paper',
+    span: '5',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'RUQ’AH · CONTEMPORARY COMPARISON STUDY',
+      headline: 'صَبَاحُ الخَيْرِ',
+      subline: 'Live font: Amiri Naskh · compare with the linked Ruq‘ah tradition',
+      meta: 'Compact hand · clear word shape',
+    },
+  },
+  {
+    id: 'arabic-modern-type',
+    number: '18',
+    title: 'Modern Arabic Type',
+    concept: 'pairing',
+    level: 'Intermediate',
+    fontId: 'Noto Kufi Arabic',
+    weight: 400,
+    creditName: 'Google · Noto Kufi Arabic',
+    creditUrl: 'https://github.com/google/fonts/blob/main/ofl/notokufiarabic/METADATA.pb',
+    why: 'A contemporary Kufi design keeps stroke modulation restrained and the connected word silhouette compact; the open spacing lets dots and short vowels remain distinct at display scale.',
+    surface: 'ink',
+    span: '6',
+    direction: 'Straight',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'MODERN ARABIC TYPE · NOTO PROJECT',
+      headline: 'مَدِينَةٌ جَدِيدَةٌ',
+      subline: 'A digital Kufi design by the Google Noto project',
+      meta: 'Contemporary Arabic type · 400',
+    },
+  },
+  {
+    id: 'arabic-angled-study',
+    number: '19',
+    title: 'Angled Arabic Study',
+    concept: 'hierarchy',
+    level: 'Expert',
+    fontId: 'Amiri',
+    weight: 400,
+    creditName: 'Khaled Hosny · Amiri / Alif Type',
+    creditUrl: 'https://aliftype.com/fonts/amiri/english',
+    why: 'The whole shaped phrase tilts as one block, so joining stays intact and RTL reading order is preserved; the baseline angle creates motion while ample clear space protects the upper vowel marks.',
+    surface: 'paper',
+    span: '7',
+    direction: 'Angled',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'ANGLED · WHOLE WORD BLOCK',
+      headline: 'طَرِيقٌ وَاضِحٌ',
+      subline: 'Rotate the shaped line; retain its right-to-left sequence.',
+      meta: 'Amiri · connected baseline',
+    },
+  },
+  {
+    id: 'arabic-vertical-joined',
+    number: '20',
+    title: 'Vertical Joined Study',
+    concept: 'grid',
+    level: 'Expert',
+    fontId: 'Noto Kufi Arabic',
+    weight: 400,
+    creditName: 'Google · Noto Kufi Arabic',
+    creditUrl: 'https://github.com/google/fonts/blob/main/ofl/notokufiarabic/DESCRIPTION.en_us.html',
+    why: 'Rotating this complete shaped phrase keeps its joins and RTL sequence continuous; the upright word silhouette becomes a single vertical column, with dots and harakat needing extra clearance around neighboring lines.',
+    surface: 'ink',
+    span: '5',
+    direction: 'Vertical',
+    script: 'arabic',
+    composition: {
+      kind: 'arabic',
+      kicker: 'VERTICAL · JOINED ROTATED LINE',
+      headline: 'نُورٌ عَلَى نُورٍ',
+      subline: 'Joined word rotated as a line · not isolated stacked letters',
+      meta: 'Noto Kufi Arabic · 400',
     },
   },
 ];
