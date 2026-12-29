@@ -1,9 +1,16 @@
+import amiriFontUrl from './fonts/Amiri-Regular.ttf?url';
+import amiriLicenseUrl from './fonts/Amiri-OFL.txt?url';
+import notoKufiFontUrl from './fonts/NotoKufiArabic.ttf?url';
+import notoKufiLicenseUrl from './fonts/NotoKufiArabic-OFL.txt?url';
+
 export type FontEntry = {
   id: string;
   name: string;
   weights: number[];
   url: string;
   licenseUrl: string;
+  script?: 'arabic' | 'latin';
+  designer?: string;
 };
 
 export type LoadedFont = {
@@ -16,6 +23,25 @@ const APACHE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export const fonts: FontEntry[] = [
+  // Arabic
+  {
+    id: 'Amiri',
+    name: 'Amiri',
+    weights: [400],
+    url: 'https://fonts.google.com/specimen/Amiri',
+    licenseUrl: amiriLicenseUrl,
+    script: 'arabic',
+    designer: 'Khaled Hosny, Sebastian Kosch',
+  },
+  {
+    id: 'Noto Kufi Arabic',
+    name: 'Noto Kufi Arabic',
+    weights: [400],
+    url: 'https://fonts.google.com/specimen/Noto+Kufi+Arabic',
+    licenseUrl: notoKufiLicenseUrl,
+    script: 'arabic',
+    designer: 'Google (Noto project)',
+  },
   // Sans-serif
   {
     id: 'Inter',
@@ -190,6 +216,23 @@ export function loadFont(id: string, weight: number): Promise<LoadedFont> {
   }
 
   const pending = (async (): Promise<LoadedFont> => {
+    if (entry.script === 'arabic') {
+      const localUrl = id === 'Amiri' ? amiriFontUrl : notoKufiFontUrl;
+      const fontRes = await fetch(localUrl);
+      if (!fontRes.ok) {
+        throw new Error(`Failed to fetch bundled font for "${id}" (${fontRes.status}).`);
+      }
+      const buffer = await fontRes.arrayBuffer();
+      const mime = detectFontMime(new Uint8Array(buffer));
+      if (!mime) throw new Error(`Bundled font for "${id}" has an unsupported format.`);
+      const alias = makeSafeAlias(id, resolvedWeight);
+      await registerFontFace(alias, buffer, resolvedWeight);
+      return {
+        family: alias,
+        dataUrl: `data:${mime};base64,${arrayBufferToBase64(buffer)}`,
+      };
+    }
+
     const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(id)}:wght@${resolvedWeight}&display=swap`;
     const cssRes = await fetch(cssUrl);
     if (!cssRes.ok) {
