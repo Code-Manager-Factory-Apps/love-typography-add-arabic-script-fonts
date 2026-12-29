@@ -12,19 +12,17 @@ import { requestUpgrade } from './shared/entitlements.ts';
 const h = React.createElement;
 
 const ROUTES = {
-  home: { label: 'Home', title: 'TypoLab — Typography, learned by doing' },
-  learn: { label: 'Learn', title: 'Learn — TypoLab' },
-  gallery: { label: 'Gallery', title: 'Gallery — TypoLab' },
-  studio: { label: 'Studio', title: 'Studio — TypoLab' },
-  profile: { label: 'Profile', title: 'Profile — TypoLab' },
+  home: { label: 'Home', title: 'Love Typography — Typography, learned by doing' },
+  learn: { label: 'Learn', title: 'Learn — Love Typography' },
+  gallery: { label: 'Research', title: 'Research — Love Typography' },
+  studio: { label: 'Practise', title: 'Practise — Love Typography' },
+  profile: { label: 'Archive', title: 'Archive — Love Typography' },
 };
 
 const NAV_ITEMS = [
-  { key: 'home', href: '#home', label: 'Home' },
   { key: 'learn', href: '#learn', label: 'Learn' },
-  { key: 'gallery', href: '#gallery', label: 'Gallery' },
-  { key: 'studio', href: '#studio', label: 'Studio' },
-  { key: 'profile', href: '#profile', label: 'Profile' },
+  { key: 'studio', href: '#studio', label: 'Practise' },
+  { key: 'gallery', href: '#gallery', label: 'Research' },
 ];
 
 function parseHash(rawHash) {
@@ -145,8 +143,8 @@ function App() {
         { className: 'wrap site-header-inner' },
         h(
           'a',
-          { className: 'brand-mark', href: '#home', 'aria-label': 'TypoLab home' },
-          'TypoLab',
+          { className: 'brand-mark', href: '#home', 'aria-label': 'Love Typography home' },
+          'Love Typography',
           h('span', null, '.')
         ),
         h(
@@ -167,6 +165,7 @@ function App() {
         h(
           'div',
           { className: 'header-actions' },
+          h('a', { className: 'archive-link', href: '#profile', 'aria-current': locationState.route === 'profile' ? 'page' : undefined }, 'Archive'),
           h(
             'button',
             {
@@ -199,7 +198,7 @@ function App() {
           h(
             'p',
             { className: 'footer-note' },
-            'TypoLab v1 is free and open for learning, inspection, and studio practice. Specimen typefaces are loaded from Google Fonts under open licenses.'
+            'Love Typography is free and open for learning, inspection, and studio practice. Arabic typefaces Amiri by Khaled Hosny and Sebastian Kosch, and Noto Kufi Arabic by the Google Noto project, are bundled locally under the SIL Open Font License.'
           )
         ),
         h(
@@ -212,11 +211,7 @@ function App() {
             return h(
               'li',
               { key: font.id },
-              h(
-                'a',
-                { href: font.url, target: '_blank', rel: 'noopener noreferrer' },
-                font.name
-              ),
+              h('span', null, `${font.name}${font.designer ? ` · ${font.designer}` : ''}`),
               h(
                 'a',
                 {

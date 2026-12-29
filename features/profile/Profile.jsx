@@ -1,12 +1,14 @@
 import { useFontFamily } from '../../shared/useFontFamily.js';
 import React, { useRef, useState } from 'react';
 import { LEVELS, isComplete, exportJSON, importJSON, removeBoard, reset, streak, useProgress } from '../../shared/storage.ts';
+import { isArabic } from '../../shared/directions.ts';
 import { lessons } from '../learn/lessons.ts';
 import './profile.css';
 
 function BoardSample({ design }) {
   const family = useFontFamily(design.font, design.weight);
-  return <span className="profile-board-sample" style={{ fontFamily: family, fontWeight: design.weight, fontSize: `clamp(20px, ${Math.min(design.size, 58)}px, 58px)`, letterSpacing: `${design.tracking}px`, lineHeight: design.leading, textAlign: design.align, textTransform: design.casing }}>{design.text || 'A specimen in progress'}</span>;
+  const rtl = isArabic(design.text || '') || design.direction === 'Mirror';
+  return <span className="profile-board-sample" lang={isArabic(design.text || '') ? 'ar' : undefined} dir={rtl ? 'rtl' : 'ltr'} style={{ fontFamily: family, fontWeight: design.weight, fontSize: `clamp(20px, ${Math.min(design.size, 58)}px, 58px)`, letterSpacing: `${design.tracking}px`, lineHeight: design.leading, textAlign: rtl ? 'right' : design.align, textTransform: design.casing }}>{design.text || 'A specimen in progress'}</span>;
 }
 
 export default function Profile() {
@@ -14,7 +16,7 @@ export default function Profile() {
   const inputRef = useRef(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const completed = Object.values(progress.results).filter(isComplete).length;
+  const completed = lessons.filter((lesson) => isComplete(progress.results[lesson.id])).length;
 
   async function handleImport(event) {
     const file = event.target.files?.[0];
@@ -56,7 +58,7 @@ export default function Profile() {
     <section id="profile" aria-labelledby="profile-title">
       <header className="profile-header">
         <div><p className="kicker">Personal archive / No. 002</p><h1 id="profile-title">Your work,<br />in type.</h1></div>
-        <div className="profile-summary"><span className="profile-summary-item"><b>{String(completed).padStart(2, '0')}</b><span>of 09 lessons<br />completed</span></span><span className="profile-summary-item"><b>{String(streak(progress)).padStart(2, '0')}</b><span>day<br />streak</span></span></div>
+        <div className="profile-summary"><span className="profile-summary-item"><b>{String(completed).padStart(2, '0')}</b><span>of {lessons.length} lessons<br />completed</span></span><span className="profile-summary-item"><b>{String(streak(progress)).padStart(2, '0')}</b><span>day<br />streak</span></span></div>
       </header>
 
       <div className="profile-levels">
@@ -86,7 +88,7 @@ export default function Profile() {
             <a className="profile-board-open" href={`#studio/${encodeURIComponent(id)}`} aria-label={`Open saved specimen ${index + 1} in Studio`}>
               <span className="profile-board-index">Specimen / {String(index + 1).padStart(2, '0')}</span>
               <BoardSample design={design} />
-              <span className="profile-board-meta">{design.font} · {design.size}px</span>
+              <span className="profile-board-meta">{design.font} · {design.direction || 'Straight'} · {design.size}px</span>
             </a>
             <div className="profile-board-actions"><a href={`#studio/${encodeURIComponent(id)}`}>Open in Studio <span aria-hidden="true">↗</span></a><button type="button" onClick={() => handleDelete(id, design.text)}>Delete</button></div>
           </article>
@@ -95,7 +97,7 @@ export default function Profile() {
 
       <section className="profile-backup" aria-labelledby="profile-backup-title">
         <div className="profile-backup-copy"><p className="kicker">Keep a copy / Bring it along</p><h2 id="profile-backup-title">Your archive<br />belongs to you.</h2><p>Export a backup file or restore one you saved earlier. Your practice stays in this browser until you move it.</p></div>
-        <div className="profile-backup-actions"><button className="btn" type="button" onClick={() => { try { exportJSON(); setStatus('Progress backup downloaded.'); } catch (error) { setStatus(error instanceof Error ? `Export failed: ${error.message}` : 'Export failed.'); } }}>Download backup <span aria-hidden="true">↓</span></button><button type="button" className="profile-secondary-btn" onClick={() => inputRef.current?.click()} disabled={busy}>Import backup <span aria-hidden="true">↑</span></button><input ref={inputRef} className="profile-file-input" type="file" accept="application/json,.json" onChange={handleImport} aria-label="Choose a TypoLab progress backup file" /></div>
+        <div className="profile-backup-actions"><button className="btn" type="button" onClick={() => { try { exportJSON(); setStatus('Progress backup downloaded.'); } catch (error) { setStatus(error instanceof Error ? `Export failed: ${error.message}` : 'Export failed.'); } }}>Download backup <span aria-hidden="true">↓</span></button><button type="button" className="profile-secondary-btn" onClick={() => inputRef.current?.click()} disabled={busy}>Import backup <span aria-hidden="true">↑</span></button><input ref={inputRef} className="profile-file-input" type="file" accept="application/json,.json" onChange={handleImport} aria-label="Choose a Love Typography archive backup file" /></div>
       </section>
 
       <footer className="profile-reset"><span>Start over with a clear page.</span><button type="button" onClick={handleReset}>Reset archive</button></footer>
