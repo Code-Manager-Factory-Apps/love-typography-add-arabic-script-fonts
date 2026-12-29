@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Learn from '../features/learn/Learn.jsx';
 import { lessons } from '../features/learn/lessons.ts';
+import Home from '../features/home/Home.jsx';
 import Profile from '../features/profile/Profile.jsx';
 import Studio from '../features/studio/Studio.jsx';
 import { paint } from '../features/studio/render.ts';
@@ -26,8 +27,8 @@ beforeEach(() => {
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(find('#root'));
   loadFont.mockResolvedValue({ family: 'typolab-test' });
-  ctx = { measureText: text => ({ width: text.length }), fillText: vi.fn() };
-  for (const name of ['save','restore','beginPath','rect','clip','setTransform','fillRect']) ctx[name] = vi.fn();
+  ctx = { measureText: text => ({ width: text.length * 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: text.length * 10, actualBoundingBoxAscent: 28, actualBoundingBoxDescent: 8 }), fillText: vi.fn() };
+  for (const name of ['save','restore','beginPath','rect','clip','setTransform','fillRect','translate','rotate','scale','strokeRect','moveTo','lineTo','stroke','setLineDash']) ctx[name] = vi.fn();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
 });
 afterEach(() => {
@@ -59,6 +60,18 @@ it('gates expert selection and direct routes', async () => {
 
 it('requires both scores for completion', () => {
   expect([{ drill: 0, quiz: 100 }, { drill: 50, quiz: 0 }, { drill: 50, quiz: 50 }].filter(isComplete)).toHaveLength(1);
+});
+
+it('shows the live lesson total and keeps Arabic archive boards right to left', async () => {
+  await render(<Home />);
+  expect(find('.home-progress-numbers').textContent).toContain(`of ${lessons.length}`);
+  let id;
+  act(() => { id = saveBoard({ ...design, text: 'السَّلَامُ عَلَيْكُمْ', font: 'Amiri', script: 'arabic' }); });
+  await render(<Profile />);
+  expect(find('.profile-summary').textContent).toContain(`of ${lessons.length} lessons`);
+  expect(find('.profile-board-sample').getAttribute('dir')).toBe('rtl');
+  expect(find('.profile-board-sample').getAttribute('lang')).toBe('ar');
+  expect(find('.profile-board-open').hash).toBe(`#studio/${encodeURIComponent(id)}`);
 });
 
 it('uses the loaded family in saved previews and glyphs and caps insertion', async () => {
