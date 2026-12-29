@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  defaultState, finish, importJSON, removeBoard, reset, saveBoard, setLevel,
-  storage, streak, useProgress,
+  defaultState, exportJSON, finish, importJSON, removeBoard, reset, saveBoard, setLevel,
+  storage, streak, useProgress, type Design,
 } from './storage';
+import { DIRECTIONS, isArabic } from './directions';
 import { checkEntitlement, FEATURES } from './entitlements';
 
 const design = {
@@ -80,5 +81,119 @@ describe('local progress', () => {
     expect(Object.keys(FEATURES)).toEqual(['studio.export', 'studio.uploadFont', 'learn.expert', 'gallery.all']);
     expect(Object.keys(FEATURES).every((key) => checkEntitlement(key as keyof typeof FEATURES))).toBe(true);
     await expect(storage.account()).resolves.toBeNull();
+  });
+
+  it('exposes the shared direction vocabulary and detects Arabic script', () => {
+    expect(DIRECTIONS).toEqual(['Straight', 'Angled', 'Vertical', 'Radial', 'Mirror', 'Cascade', 'Free']);
+    expect(isArabic('مرحبا')).toBe(true);
+    expect(isArabic('لا شَكل')).toBe(true);
+    expect(isArabic('Love حب')).toBe(true);
+    expect(isArabic('TypoLab 123!')).toBe(false);
+    expect(isArabic('')).toBe(false);
+  });
+
+  it('preserves old boards without optional keys and round-trips new Arabic settings', async () => {
+    const oldId = saveBoard(design);
+    const arabicDesign: Design = {
+      text: 'الخط العربي — سلامٌ',
+      font: 'Amiri',
+      weight: 400,
+      size: 64,
+      tracking: 0,
+      leading: 1.4,
+      align: 'right',
+      casing: 'none',
+      guides: true,
+      direction: 'Angled',
+      vertical: 'stacked',
+      angle: -15,
+      x: 400,
+      y: 250,
+    };
+    const newId = saveBoard(arabicDesign);
+    const saved = storage.read();
+    expect(saved.boards).toEqual([
+      { id: oldId, design },
+      { id: newId, design: arabicDesign },
+    ]);
+    expect('direction' in saved.boards[0].design).toBe(false);
+
+    const json = JSON.stringify(saved);
+    reset();
+    await importJSON(jsonFile(json));
+    expect(storage.read()).toEqual(saved);
+  });
+
+  it('tracks Arabic lesson IDs alongside Latin scores and rejects unknown IDs', async () => {
+    finish('anatomy', 80, 90);
+    const arabicIds = ['ar-forms', 'ar-baseline', 'ar-lamalef', 'ar-harakat', 'ar-styles'];
+    for (const id of arabicIds) {
+      finish(id, 85, 95);
+    }
+    const saved = storage.read();
+    expect(saved.results.anatomy).toEqual({ drill: 80, quiz: 90 });
+    for (const id of arabicIds) {
+      expect(saved.results[id]).toEqual({ drill: 85, quiz: 95 });
+    }
+    expect(() => finish('ar-unknown', 50, 50)).toThrow(/Unknown lesson/);
+
+    const json = JSON.stringify(saved);
+    reset();
+    await importJSON(jsonFile(json));
+    expect(storage.read()).toEqual(saved);
+  });
+
+  it('rejects invalid enums, nonfinite numbers, and out-of-range coordinates atomically', async () => {
+    const id = saveBoard(design);
+    const before = storage.read();
+
+    const invalidDesigns: unknown[] = [
+      { ...design, direction: 'Diagonal' },
+      { ...design, vertical: 'rotated' },
+      { ...design, angle: Number.NaN },
+      { ...design, angle: Number.POSITIVE_INFINITY },
+      { ...design, angle: -181 },
+      { ...design, angle: 181 },
+      { ...design, x: Number.NaN },
+      { ...design, x: -1 },
+      { ...design, x: 801 },
+      { ...design, y: Number.POSITIVE_INFINITY },
+      { ...design, y: -0.1 },
+      { ...design, y: 500.1 },
+    ];
+
+    for (const bad of invalidDesigns) {
+      expect(() => saveBoard(bad as Design)).toThrow();
+      const payload = JSON.stringify({
+        ...before,
+        boards: [{ id, design: bad }],
+      });
+      await expect(importJSON(jsonFile(payload))).rejects.toThrow();
+    }
+
+    expect(storage.read()).toEqual(before);
+  });
+
+  it('uses Love Typography branding in backup filename and malformed progress errors', async () => {
+    await expect(importJSON(jsonFile('{"version":2}'))).rejects.toThrow(/Love Typography/);
+
+    const anchor = { href: '', download: '', click: vi.fn(), remove: vi.fn() };
+    vi.stubGlobal('document', {
+      createElement: vi.fn(() => anchor),
+      body: { appendChild: vi.fn() },
+    });
+    if (!URL.createObjectURL) {
+      Object.defineProperty(URL, 'createObjectURL', { value: vi.fn(() => 'blob:mock'), configurable: true });
+    } else {
+      vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
+    }
+    if (!URL.revokeObjectURL) {
+      Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+    } else {
+      vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    }
+
+    exportJSON();
+    expect(anchor.download).toBe('love-typography-progress.json');
   });
 });
