@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { DIRECTIONS, type Direction } from './directions';
 
 export type Level = 'Beginner' | 'Intermediate' | 'Expert';
 export const LEVELS: readonly Level[] = ['Beginner', 'Intermediate', 'Expert'];
@@ -13,6 +14,11 @@ export type Design = {
   align: 'left' | 'center' | 'right';
   casing: 'none' | 'uppercase' | 'lowercase';
   guides: boolean;
+  direction?: Direction;
+  vertical?: 'joined' | 'stacked';
+  angle?: number;
+  x?: number;
+  y?: number;
 };
 
 export type State = {
@@ -38,6 +44,7 @@ const MAX_IMPORT_BYTES = 1_048_576;
 const LESSON_IDS = new Set([
   'anatomy', 'families', 'emphasis', 'spacing', 'hierarchy', 'alignment',
   'grids', 'optical', 'micro',
+  'ar-forms', 'ar-baseline', 'ar-lamalef', 'ar-harakat', 'ar-styles',
 ]);
 
 export function defaultState(): State {
@@ -57,7 +64,10 @@ function isDate(value: unknown): value is string {
 
 function validateDesign(value: unknown): Design {
   if (!isRecord(value)) throw new TypeError('Invalid board design.');
-  const { text, font, weight, size, tracking, leading, align, casing, guides } = value;
+  const {
+    text, font, weight, size, tracking, leading, align, casing, guides,
+    direction, vertical, angle, x, y,
+  } = value;
   if (typeof text !== 'string' || text.length > 10_000) throw new TypeError('Design text must be 10,000 characters or fewer.');
   if (typeof font !== 'string' || font.length < 1 || font.length > 200 || /^data:/i.test(font)) {
     throw new TypeError('Invalid font reference. Font files cannot be stored in progress JSON.');
@@ -69,12 +79,43 @@ function validateDesign(value: unknown): Design {
   if (align !== 'left' && align !== 'center' && align !== 'right') throw new TypeError('Invalid alignment.');
   if (casing !== 'none' && casing !== 'uppercase' && casing !== 'lowercase') throw new TypeError('Invalid casing.');
   if (typeof guides !== 'boolean') throw new TypeError('Invalid guide setting.');
-  return { text, font, weight, size, tracking, leading, align, casing, guides };
+  const result: Design = { text, font, weight, size, tracking, leading, align, casing, guides };
+  if (direction !== undefined) {
+    if (typeof direction !== 'string' || !DIRECTIONS.includes(direction as Direction)) {
+      throw new TypeError('Invalid direction.');
+    }
+    result.direction = direction as Direction;
+  }
+  if (vertical !== undefined) {
+    if (vertical !== 'joined' && vertical !== 'stacked') {
+      throw new TypeError('Invalid vertical mode.');
+    }
+    result.vertical = vertical;
+  }
+  if (angle !== undefined) {
+    if (typeof angle !== 'number' || !Number.isFinite(angle) || angle < -180 || angle > 180) {
+      throw new TypeError('Invalid angle.');
+    }
+    result.angle = angle;
+  }
+  if (x !== undefined) {
+    if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > 800) {
+      throw new TypeError('Invalid horizontal position.');
+    }
+    result.x = x;
+  }
+  if (y !== undefined) {
+    if (typeof y !== 'number' || !Number.isFinite(y) || y < 0 || y > 500) {
+      throw new TypeError('Invalid vertical position.');
+    }
+    result.y = y;
+  }
+  return result;
 }
 
 function validateState(value: unknown): State {
   if (!isRecord(value) || value.version !== 1 || !LEVELS.includes(value.level as Level)) {
-    throw new TypeError('Unsupported or malformed TypoLab progress file.');
+    throw new TypeError('Unsupported or malformed Love Typography progress file.');
   }
   if (!isRecord(value.results)) throw new TypeError('Invalid lesson results.');
   const results: State['results'] = {};
@@ -214,7 +255,7 @@ export function exportJSON(): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'typolab-progress.json';
+  anchor.download = 'love-typography-progress.json';
   document.body.appendChild(anchor);
   try {
     anchor.click();
